@@ -1,0 +1,481 @@
+{
+  "version": "1.0",
+  "controls": [
+    {
+      "key": "#web-dashboard-btn",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "打开 URL 的 host/port 与 settings 一致且不含 secret",
+      "pre": "Clash 已连接",
+      "lane": "pr"
+    },
+    {
+      "key": "#restart-clash-btn",
+      "kind": "S",
+      "tier": "b2",
+      "persist": "instant",
+      "assert": "restartClash 返回 ok + restart toast",
+      "pre": "Clash 在线",
+      "lane": "local"
+    },
+    {
+      "key": "[data-mode=\"system\"]",
+      "kind": "S",
+      "tier": "d",
+      "persist": "instant",
+      "assert": "浏览器代理模式为 system（chrome.proxy.settings.get）",
+      "lane": "local"
+    },
+    {
+      "key": "[data-mode=\"direct\"]",
+      "kind": "S",
+      "tier": "d",
+      "persist": "instant",
+      "assert": "浏览器代理模式为 direct",
+      "lane": "local"
+    },
+    {
+      "key": "[data-mode=\"clash\"]",
+      "kind": "S",
+      "tier": "d",
+      "persist": "instant",
+      "assert": "浏览器代理为 fixed_servers 指向 Clash 端口",
+      "lane": "local"
+    },
+    {
+      "key": "[data-clash-mode=\"rule\"]",
+      "kind": "S",
+      "tier": "b2",
+      "persist": "instant",
+      "assert": "GET /configs 的 mode == rule",
+      "pre": "clashRemoteEnabled=true",
+      "lane": "local"
+    },
+    {
+      "key": "[data-clash-mode=\"global\"]",
+      "kind": "S",
+      "tier": "b2",
+      "persist": "instant",
+      "assert": "GET /configs 的 mode == global",
+      "pre": "clashRemoteEnabled=true",
+      "lane": "local"
+    },
+    {
+      "key": "[data-clash-mode=\"direct\"]",
+      "kind": "S",
+      "tier": "b2",
+      "persist": "instant",
+      "assert": "GET /configs 的 mode == direct",
+      "pre": "clashRemoteEnabled=true",
+      "lane": "local"
+    },
+    {
+      "key": "#quick-add-domain",
+      "kind": "S",
+      "tier": "b1",
+      "persist": "none",
+      "assert": "非法输入被拒（toast class=toast--error）且未发出 addRule 请求",
+      "pre": "需先选策略组",
+      "lane": "pr"
+    },
+    {
+      "key": "#quick-add-btn",
+      "kind": "S",
+      "tier": "b1",
+      "persist": "instant",
+      "assert": "目标 YAML/Script.js 文件内容新增 1 行（非 /rules）",
+      "pre": "Native Host 可用 + 已选策略组",
+      "lane": "pr"
+    },
+    {
+      "key": "#quick-add-rule-type",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "选项集合与切换",
+      "lane": "pr"
+    },
+    {
+      "key": "#quick-add-policy",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "选项集合与切换",
+      "lane": "pr"
+    },
+    {
+      "key": "#batch-detect-btn",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "生成列表项数与 summary 文本一致",
+      "pre": "页面有可采集域名",
+      "lane": "pr"
+    },
+    {
+      "key": "#batch-detect-select-all",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "列表内所有 checkbox checked=true",
+      "lane": "pr"
+    },
+    {
+      "key": "#batch-detect-deselect-all",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "列表清空 + summary/list/actions 三区 display:none",
+      "lane": "pr"
+    },
+    {
+      "key": "#batch-detect-policy",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "选项切换",
+      "lane": "pr"
+    },
+    {
+      "key": "#batch-detect-batch-btn",
+      "kind": "S",
+      "tier": "b1",
+      "persist": "instant",
+      "assert": "文件新增行数 == 勾选数（去重后）",
+      "pre": "已勾选至少一项",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-toggle-btn",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "#module-script-rules 的 class 列表含/不含 script-rules-collapsed + 按钮文案切换",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-rule-search",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "防抖 200ms 后过滤行数（须 poll）",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-page-prev",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "#script-page-info 文本变化；首页应 disabled",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-page-next",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "#script-page-info 文本变化",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-init-btn",
+      "kind": "S",
+      "tier": "b1",
+      "persist": "instant",
+      "assert": "Script.js 存在且含 customRules 数组",
+      "pre": "Native Host 可用",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-reinstall-btn",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "只跳转设置页（无宿主调用），对应子标签为 active",
+      "lane": "pr"
+    },
+    {
+      "key": "#script-install-guide-btn",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "只跳转设置页（无宿主调用）",
+      "lane": "pr"
+    },
+    {
+      "key": "#builtin-rule-search",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "防抖 200ms 后过滤行数（须 poll）",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-api-host",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "input 事件 → #settings-api-url 变为 http://host:port",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-api-port",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-api-url",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 settings.clashApiUrl 一致；非法 URL 被 validateApiUrl 拒",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-secret",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 settings.clashSecret；且不出现在 dashboard URL",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-config-path",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "detect 后被填值",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-detect-config",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "只填输入框（不写 storage）",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-disable-fallback",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 settings.disableFallback===true",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-clash-remote-enabled",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 settings.clashRemoteEnabled===true",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab-save[data-sub-tab=\"connection\"]",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "storage.settings 落盘 + setConfigPath 成功（无 PUT /configs）",
+      "lane": "pr"
+    },
+    {
+      "key": "#language-select",
+      "kind": "S",
+      "tier": "a",
+      "persist": "instant",
+      "assert": "即时写 storage + 页面文案切换",
+      "lane": "pr"
+    },
+    {
+      "key": "#theme-select",
+      "kind": "S",
+      "tier": "a",
+      "persist": "instant",
+      "assert": "即时写 storage + 主题类名变化",
+      "lane": "pr"
+    },
+    {
+      "key": "#zoom-slider",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "--zoom-scale CSS 变量变化；立即断言 storage 未变",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab-save[data-sub-tab=\"appearance\"]",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 storage 含 zoomScale/theme/ruleDisplayMode",
+      "lane": "pr"
+    },
+    {
+      "key": "#tab-add-btn",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "tabLayout.tabs.length+1 且 storage.tabLayout 更新",
+      "lane": "pr"
+    },
+    {
+      "key": "#tab-layout-reset",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "tabLayout 回到 getDefaultTabLayout()",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab-save[data-sub-tab=\"tabs\"]",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 storage.tabLayout",
+      "lane": "pr"
+    },
+    {
+      "key": "#rule-display-mode",
+      "kind": "S",
+      "tier": "a",
+      "persist": "instant",
+      "assert": "即时写 storage + 列表形态变化",
+      "lane": "pr"
+    },
+    {
+      "key": "#rule-page-size",
+      "kind": "S",
+      "tier": "a",
+      "persist": "instant",
+      "assert": "即时写 storage + 每页行数变化",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab-save[data-sub-tab=\"rules\"]",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 storage 含规则展示字段",
+      "lane": "pr"
+    },
+    {
+      "key": "#dashboard-metacubexd",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "选中态 + #settings-dashboard-custom-url.disabled 切换",
+      "lane": "pr"
+    },
+    {
+      "key": "#dashboard-yacd",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": "#dashboard-zashboard",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": "#dashboard-custom",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-dashboard-custom-url",
+      "kind": "E",
+      "tier": "c",
+      "persist": "save",
+      "assert": "初始 disabled；选 custom 后可用；保存后 storage.dashboardCustomUrl",
+      "pre": "需先选中 custom 面板类型，否则该输入框 disabled",
+      "lane": "pr"
+    },
+    {
+      "key": "#settings-write-to-yaml",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 settings.writeToYaml===true",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab-save[data-sub-tab=\"advanced\"]",
+      "kind": "S",
+      "tier": "a",
+      "persist": "save",
+      "assert": "保存后 storage 高级字段",
+      "lane": "pr"
+    },
+    {
+      "key": "#about-update-hint",
+      "kind": "X",
+      "tier": "c",
+      "persist": "none",
+      "assert": "依赖 GitHub API + compareSemver → CI 必须 mock fetch",
+      "pre": "mock GitHub API",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab[data-sub-tab=\"connection\"]",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "active class 迁移 + 对应 .settings-sub-tab-content.active",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab[data-sub-tab=\"appearance\"]",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab[data-sub-tab=\"tabs\"]",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab[data-sub-tab=\"rules\"]",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": ".settings-sub-tab[data-sub-tab=\"advanced\"]",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "同上",
+      "lane": "pr"
+    },
+    {
+      "key": "a[href=\"https://github.com/ciskonc/ClashOmega\"]",
+      "kind": "D",
+      "tier": "c",
+      "persist": "none",
+      "assert": "仅静态快照（href 指向仓库），不进 L3 交互用例",
+      "lane": "pr"
+    }
+  ]
+}

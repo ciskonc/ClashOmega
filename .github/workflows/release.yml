@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 要发布的 tag（如 v1.4.10）
+        required: true
+        type: string
+      desc:
+        description: Release 标题的简短描述
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 打包 + 产物逐文件校验
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: tag 版本号必须等于 manifest 版本
+        run: node ci/check-tag-version.mjs "${{ github.ref_name }}"
+      - name: 打包（排除生成物与历史产物）
+        shell: pwsh
+        run: ./ci/package.ps1
+      - name: zip 内逐文件 BOM/CRLF/版本校验
+        run: node ci/gate-package.mjs "dist/ClashOmega-${{ github.ref_name }}.zip"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-zip
+          path: dist/*.zip
+
+  publish:
+    name: 发布 Release（需人工批准）
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    # environment: release → 仓库 Settings → Environments 新建 release 并勾选 Required reviewers
+    # 这是 AGENTS.md「用户明确要求才发布」这条规则的机器化表达：人工点批准 == 用户授权
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-zip
+          path: dist
+      - name: gh release create + upload + 验证
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          DESC: ${{ github.event.inputs.desc }}
+        run: |
+          set -euo pipefail
+          TITLE="${TAG} - ${DESC:-自动发布}"
+          NOTES="release-notes.md"
+          [ -f "$NOTES" ] || NOTES=""
+          if [ -n "$NOTES" ]; then
+            gh release create "$TAG" -R ciskonc/ClashOmega --title "$TITLE" --notes-file "$NOTES" "dist/ClashOmega-$TAG.zip"
+          else
+            gh release create "$TAG" -R ciskonc/ClashOmega --title "$TITLE" "dist/ClashOmega-$TAG.zip"
+          fi
+          gh release view "$TAG" -R ciskonc/ClashOmega --json assets,name,tagName,url,isDraft

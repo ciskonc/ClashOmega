@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# 最小权限：publish 的 contents: write 只在 release.yml 的 publish job 提权
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: L0 静态门禁（BOM/CRLF/版本/locales/扩展身份）
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: L0 静态门禁
+        run: node ci/gate-static.mjs .
+      - name: 扩展身份三方一致（manifest key 推导 == install.ps1 == diagnose.ps1）
+        run: node ci/gate-extension-id.mjs .
+
+  native:
+    name: L2 Native Host 协议级实测
+    runs-on: windows-latest
+    timeout-minutes: 15
+    needs: static
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Native Host 握手（管道方式）+ mock Clash 契约
+        run: node ci/gate-native.mjs .
+      - name: 工作树洁净（测试无副作用残留）
+        run: git diff --exit-code -- extension/ native-host/
