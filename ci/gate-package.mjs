@@ -17,10 +17,17 @@ const tmp = await mkdtemp(join(tmpdir(), 'clashomega-pkg-'));
 const failures = [];
 
 try {
-  // 解压（PowerShell 的 Expand-Archive 在 windows runner 上可用）
+  // 关键：剥离继承的 PSModulePath 再调 powershell.exe（5.1）。
+  // 本门禁常从 pwsh 7 会话启动（本地终端 / CI 的 shell: pwsh），pwsh 7 会把自己的
+  // 模块目录注入 PSModulePath；5.1 继承后优先加载 pwsh 7.7 版 Microsoft.PowerShell.Archive，
+  // 其 psm1 调用 ExtractToDirectory 的 3 参重载在 5.1 的 .NET Framework 上不存在，
+  // Expand-Archive 报非终止错误却 exit 0 —— 解压产物为空目录，L4 全部误报「文件缺失」。
+  // 剥离后 5.1 使用自身默认模块路径。
+  const env51 = { ...process.env };
+  delete env51.PSModulePath;
   execFileSync('powershell.exe', ['-NoProfile', '-Command',
     "Expand-Archive -LiteralPath '" + zip + "' -DestinationPath '" + tmp + "' -Force"],
-    { stdio: 'pipe' });
+    { stdio: 'pipe', env: env51 });
 } catch (e) {
   console.error('[FAIL] 解压失败: ' + String(e.message).slice(0, 200));
   process.exit(1);
