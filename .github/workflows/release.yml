@@ -70,7 +70,12 @@ jobs:
           TITLE="${TAG} - ${DESC:-自动发布}"
           NOTES="release-notes.md"
           [ -f "$NOTES" ] || NOTES=""
-          if [ -n "$NOTES" ]; then
+          # 幂等保护：Release 已存在（如本地先行发布）时不重复 create，仅补传资产后校验，
+          # 避免 v1.4.12 首次「本地 gh 先发 + CI publish 撞车」的永久红叉（run 46708503527 教训）
+          if gh release view "$TAG" -R ciskonc/ClashOmega >/dev/null 2>&1; then
+            echo "Release ${TAG} 已存在，跳过 create，仅补传/覆盖资产"
+            gh release upload "$TAG" --clobber -R ciskonc/ClashOmega "dist/ClashOmega-$TAG.zip"
+          elif [ -n "$NOTES" ]; then
             gh release create "$TAG" -R ciskonc/ClashOmega --title "$TITLE" --notes-file "$NOTES" "dist/ClashOmega-$TAG.zip"
           else
             gh release create "$TAG" -R ciskonc/ClashOmega --title "$TITLE" "dist/ClashOmega-$TAG.zip"
