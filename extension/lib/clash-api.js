@@ -159,6 +159,11 @@ async function clashGet(endpoint, options) {
   // 用于状态检测（getStatus/setMode），确保反映用户真实配置而非自动发现的端口
   if (options && options.noFallback) return null;
 
+  // v1.4.12 修复（F1）：尊重设置中的 disableFallback 开关
+  // 原 disableFallback 只在 UI 层保存，clashGet/clashPost 从未读取，数据类调用
+  // （规则/连接列表等）仍会向 CLASH_API_PORTS 逐个探测，开关形同虚设
+  if ((await getSettings()).disableFallback === true) return null;
+
   // 用户配置的 URL 不通时，并行探测其他端口获取数据（竞速，最快响应的端口立即返回）
   // 注意：不再将探测结果写回 storage，避免覆盖用户主动设置的 API 地址
   // 从 baseUrl 中提取 scheme + host，确保回退探测使用用户配置的 host 而非硬编码 127.0.0.1
@@ -225,6 +230,9 @@ async function clashPost(endpoint) {
   const url = `${baseUrl}${endpoint}`;
   if (await tryPost(url, headers)) return true;
   console.warn(`ClashOmega: POST ${endpoint} failed at ${url}`);
+
+  // v1.4.12 修复（F1）：尊重设置中的 disableFallback 开关，禁用时不探测其他端口
+  if ((await getSettings()).disableFallback === true) return false;
 
   // 用户配置的 URL 不通时，临时探测其他端口（不覆盖用户设置）
   // v1.4.9：改为并行探测（原串行 for 循环 5 端口 × 3s = 最坏 15s 阻塞 UI），

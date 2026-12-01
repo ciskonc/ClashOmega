@@ -4,6 +4,29 @@
 
 ---
 
+## v1.4.12 — 2026-12-02
+
+**质量修复**：E2E 全量测试（58 控件、四档断言、二段式验证）发现的三处缺陷修复；本版本起 CI 门禁与 E2E 基础设施随仓库分发。
+
+### Critical
+
+- **修复语言切换完全失效**：popup 中切换语言必抛 `ReferenceError: updateSettings is not defined`——`updateSettings` 只存在于后台 Service Worker 上下文（proxy-manager.js 仅被 background.js 加载），v1.4.9 的原子写入修复在 popup 路径是断线的，语言选择永不保存。现 popup 改走后台消息原子写入（与保存设置同一条写入链，只覆盖 language 字段，不覆盖其他设置）
+- **修复 Clash API 地址校验未接线**：v1.4.9 为防凭据外泄引入的 `validateApiUrl` 定义后全项目零调用——填入非法/外部 URL 时仍会连同 Secret 一并入库。现在保存设置前强制校验：仅允许 http/https、合法主机名与端口、不含内嵌凭据（user:pass@），非法输入拒绝保存并提示（新增三语文案）
+
+### Major
+
+- **修复「关闭端口错误自动探测」开关不生效**：`disableFallback` 此前只在设置界面保存，数据类请求（规则/连接列表等）在用户配置的地址不可达时仍会向 9090/9097/9098/9091/8080 逐个探测。现 clashGet / clashPost 均尊重该开关，关闭后不再发起任何探测请求
+
+### Added
+
+- **E2E 测试与 CI/CD 门禁基础设施**：ci/ 七个门禁脚本（L0 静态检查 / L2 Native Host 协议实测 / L4 打包校验）+ GitHub Actions 双工作流（ci.yml：push 与 PR；release.yml：tag 触发 + 人工批准发布）+ 58 控件机读映射表（docs/e2e-control-map.json）+ 冒烟与全量 UI e2e 脚本，本版本 58 控件全量通过
+
+### 注意事项
+
+- 无 Native Host 协议与安装行为变更，升级无需重新运行 install.ps1
+
+---
+
 ## v1.4.11 — 2026-11-21
 
 **紧急修复**：v1.4.9 起的 Native Host 安装流程存在回归，导致部分电脑安装后扩展仍显示「Native Host 未安装」。

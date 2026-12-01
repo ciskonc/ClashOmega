@@ -104,6 +104,7 @@
 
   "settings_title": "Settings",
   "settings_api_url": "Clash API URL",
+  "settings_api_url_invalid": "Invalid Clash API URL: only http/https with a valid hostname and port, without embedded credentials",
   "settings_api_hint": "Auto-generated from host+port. You can also edit the full URL manually.",
   "settings_secret": "API Secret",
   "settings_secret_placeholder": "(optional)",

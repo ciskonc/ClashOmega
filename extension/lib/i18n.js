@@ -73,9 +73,18 @@ const I18N = (() => {
     // v1.4.9 修复：改走 updateSettings 原子更新
     // 原为「读整对象 → 只改 language → 整对象写回」，会与 popup 的 saveSettings 互相覆盖
     // （用户表现为「刚保存的 secret 又变回旧值」且无任何报错）
-    await updateSettings((settings) => {
-      settings.language = lang;
-    });
+    // v1.4.12 修复（F3）：updateSettings 只存在于 SW 上下文（proxy-manager.js 仅被
+    // background.js importScripts 加载），popup 直接调用必抛 ReferenceError，
+    // 语言切换 100% 损坏且永不落库。popup 上下文改走 saveSettings 消息——
+    // background 端以 Object.assign 部分合并进同一条写入链，同为原子更新，
+    // 只覆盖 language 字段，不会覆盖其他设置。
+    if (typeof updateSettings === 'function') {
+      await updateSettings((settings) => {
+        settings.language = lang;
+      });
+    } else {
+      await chrome.runtime.sendMessage({ action: 'saveSettings', settings: { language: lang } });
+    }
   }
 
   /**

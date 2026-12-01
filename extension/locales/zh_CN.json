@@ -100,6 +100,7 @@
 
   "settings_title": "设置",
   "settings_api_url": "Clash API 地址",
+  "settings_api_url_invalid": "Clash API 地址无效：仅允许 http/https、合法主机名与端口，且不得包含凭据",
   "settings_api_hint": "修改 API 地址和端口后自动拼接，也可手动编辑完整 URL",
   "settings_secret": "API 密钥",
   "settings_secret_placeholder": "(可选)",

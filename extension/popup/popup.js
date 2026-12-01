@@ -2558,9 +2558,20 @@ function bindSettingsEvents() {
       const dashboardRadio = document.querySelector('input[name="dashboard-type"]:checked');
       const dashboardType = dashboardRadio?.value || 'metacubexd';
       const dashboardCustomUrl = document.getElementById('settings-dashboard-custom-url')?.value?.trim() || '';
+      // v1.4.12 修复（F2）：接入 validateApiUrl 校验（v1.4.9 定义了但全项目零调用，
+      // 非法/外部 URL 连同 secret 一并入库，凭据外泄防线未接线）。
+      // 空值视为「未配置 API」放行（与原行为一致）；非法值拒绝保存并提示。
+      const rawApiUrl = document.getElementById('settings-api-url')?.value?.trim() || '';
+      if (rawApiUrl) {
+        const apiUrlCheck = validateApiUrl(rawApiUrl);
+        if (!apiUrlCheck.valid) {
+          showToast(I18N.t('settings_api_url_invalid'), 'error');
+          return; // try/finally 会解锁按钮并恢复文案
+        }
+      }
       const settings = {
         currentMode: currentSettings.currentMode || 'system',
-        clashApiUrl: document.getElementById('settings-api-url')?.value?.trim() || '',
+        clashApiUrl: rawApiUrl,
         clashSecret: document.getElementById('settings-secret')?.value?.trim() || '',
         clashApiHost: document.getElementById('settings-api-host')?.value?.trim() || '',
         clashApiPort: parseInt(document.getElementById('settings-api-port').value) || 9090,

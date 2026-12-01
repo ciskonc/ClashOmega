@@ -104,6 +104,7 @@
 
   "settings_title": "設定",
   "settings_api_url": "Clash API URL",
+  "settings_api_url_invalid": "無効なClash API URLです：http/https のみ、有効なホスト名とポートを使用し、資格情報は含めないでください",
   "settings_api_hint": "ホスト+ポートから自動生成。完全なURLを手動で編集することも可能。",
   "settings_secret": "API キー",
   "settings_secret_placeholder": "(任意)",
